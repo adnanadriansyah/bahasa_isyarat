@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahasa Isyarat - Sign Language Practice</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="bg-glow"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <span class="logo-icon">✋</span>
+            <span>Bahasa Isyarat</span>
+        </a>
+        <div class="navbar-links">
+            <button class="nav-link active" data-section="home">Beranda</button>
+            <button class="nav-link" data-section="practice">Praktik</button>
+            <button class="nav-link" data-section="learn">Belajar</button>
+            <button class="nav-link" data-section="quiz">Kuis</button>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <div class="main-content">
+
+        <!-- Home -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-badge">
+                    <span>🎯</span>
+                    <span>Machine Learning · Real-time</span>
+                </div>
+                <h1>Praktikum Bahasa Isyarat</h1>
+                <p>Belajar dan praktik bahasa isyarat Indonesia secara interaktif dengan kamera real-time dan AI. Kenali 5 gestur dasar: berpikir, berdoa, pergi, berapa, dan duduk.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" onclick="document.querySelector('[data-section=practice]').click()">
+                        🎥 Mulai Praktik
+                    </button>
+                    <button class="btn btn-secondary" onclick="document.querySelector('[data-section=learn]').click()">
+                        📖 Lihat Materi
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px;">
+                <h2 class="section-title" style="text-align:center;">Gestur yang Didukung</h2>
+                <p class="section-subtitle" style="text-align:center;">5 gestur bahasa isyarat Indonesia</p>
+                <div class="gesture-grid">
+                    {% for key, val in gestures.items() %}
+                    <div class="gesture-card" onclick="document.querySelector('[data-section=learn]').click()">
+                        <span class="emoji">{{ val.emoji }}</span>
+                        <div class="label">{{ val.description.split('/')[0].strip() }}</div>
+                        <div class="desc">{{ val.description.split('/')[1].strip() if '/' in val.description else '' }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice -->
+        <section id="practice" class="section">
+            <h2 class="section-title">🎥 Praktik Langsung</h2>
+            <p class="section-subtitle">Tunjukkan gestur di depan kamera untuk dikenali AI secara real-time</p>
+
+            <div class="practice-container">
+                <div class="camera-card">
+                    <video id="webcam" playsinline></video>
+                    <canvas id="overlay"></canvas>
+                    <div class="camera-overlay">
+                        <div class="camera-status">
+                            <span class="status-dot" id="statusDot"></span>
+                            <span id="camStatus">Mengaktifkan kamera...</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="prediction-panel">
+                    <h3>📊 Hasil Prediksi</h3>
+                    <div class="prediction-result">
+                        <span class="prediction-emoji idle" id="predEmoji">👋</span>
+                        <div class="prediction-label" id="predLabel">Menunggu...</div>
+                        <div class="prediction-desc" id="predDesc">Tunjukkan gestur di kamera</div>
+                        <div class="prediction-confidence" id="predConf">-</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" id="confFill"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 style="margin-top:8px;">📜 Riwayat</h3>
+                        <div class="history-list" id="historyList">
+                            <div class="history-item" style="justify-content:center;color:var(--text-secondary);">
+                                Belum ada prediksi
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learn -->
+        <section id="learn" class="section">
+            <h2 class="section-title">📖 Belajar Gestur</h2>
+            <p class="section-subtitle">Pelajari 5 gestur dasar bahasa isyarat Indonesia berikut</p>
+            <div class="learn-grid">
+                {% for key, val in gestures.items() %}
+                <div class="learn-card">
+                    <span class="lc-emoji">{{ val.emoji }}</span>
+                    <div class="lc-label">{{ val.description.split('/')[0].strip() }}</div>
+                    <div class="lc-desc">{{ val.description }}</div>
+                    <div class="lc-tip">
+                        💡 Coba tunjukkan gestur ini di kamera pada mode Praktik!
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Quiz -->
+        <section id="quiz" class="section">
+            <div class="quiz-container">
+                <h2 class="section-title">🧠 Kuis Isyarat</h2>
+                <p class="section-subtitle">Tebak arti dari gestur yang ditampilkan</p>
+
+                <div class="quiz-card">
+                    <div class="quiz-emoji" id="quizEmoji">🤔</div>
+                    <div class="quiz-question" id="quizQuestion">Memuat...</div>
+                    <div class="quiz-options" id="quizOptions"></div>
+
+                    <div class="quiz-score" id="quizScore" style="display:none;">
+                        <div class="quiz-score-item">
+                            <div class="number" id="quizCorrect" style="color:#00cec9;">0</div>
+                            <div class="label">Benar</div>
+                        </div>
+                        <div class="quiz-score-item">
+                            <div class="number" id="quizTotal">0</div>
+                            <div class="label">Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
